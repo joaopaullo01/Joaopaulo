@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Racing Tracker 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0e0e0e;--bg2:#161616;--bg3:#1e1e1e;--card:#1a1a1a;
+  --border:#2a2a2a;--border2:#383838;
+  --f1red:#e10600;--f1red2:#b00500;
+  --mgpred:#cc0000;--mgporange:#ff6600;
+  --white:#ffffff;--gray:#777;--gray2:#aaa;--text:#ccc;
+  --gold:#ffd700;--silver2:#c0c0c0;--bronze:#cd7f32;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:#333;border-radius:4px}
+
+/* SPORT SELECTOR */
+#sport-selector{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;animation:fadeIn 0.5s ease}
+.sport-header{text-align:center;margin-bottom:60px}
+.sport-header h1{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:6px;text-transform:uppercase;color:var(--gray);margin-bottom:8px}
+.sport-header p{font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:900;color:var(--white);letter-spacing:3px;text-transform:uppercase}
+.sport-options{display:flex;width:100%;max-width:700px}
+.sport-option{flex:1;padding:52px 32px;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-top:1px solid #1a1a1a}
+.sport-option:first-child{border-right:1px solid #1a1a1a}
+.sport-option:hover{background:#141414}
+.sport-option-accent{width:3px;height:56px;border-radius:2px}
+.f1-accent{background:var(--f1red)}
+.mgp-accent{background:var(--mgporange)}
+.sport-option-name{font-family:'Barlow Condensed',sans-serif;font-size:52px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--white)}
+.sport-option-sub{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gray)}
+.sport-option::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;transform:scaleX(0);transition:transform 0.3s;transform-origin:left}
+.sport-option:first-child::after{background:var(--f1red)}
+.sport-option:last-child::after{background:var(--mgporange)}
+.sport-option:hover::after{transform:scaleX(1)}
+
+/* APP */
+#app{display:none;height:100vh;flex-direction:column}
+.topnav{height:50px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:0;flex-shrink:0}
+.topnav-logo{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;letter-spacing:1px;text-transform:uppercase;margin-right:20px;cursor:pointer;white-space:nowrap}
+.f1-logo{color:var(--f1red)}.mgp-logo{color:var(--mgporange)}
+.topnav-tabs{display:flex;gap:0;flex:1;overflow-x:auto;scrollbar-width:none}
+.topnav-tabs::-webkit-scrollbar{display:none}
+.topnav-tab{padding:0 14px;height:50px;display:flex;align-items:center;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;font-family:'DM Sans',sans-serif}
+.topnav-tab:hover{color:var(--white)}
+.topnav-tab.active{color:var(--white)}
+.f1-tab.active{border-bottom-color:var(--f1red)}
+.mgp-tab.active{border-bottom-color:var(--mgporange)}
+.topnav-switch{margin-left:auto;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--gray);cursor:pointer;padding:5px 10px;border:1px solid var(--border);border-radius:4px;background:none;font-family:'DM Sans',sans-serif;transition:all 0.2s;white-space:nowrap}
+.topnav-switch:hover{color:var(--white);border-color:var(--border2)}
+
+.main{flex:1;overflow-y:auto}
+.page{display:none;padding:18px;animation:fadeIn 0.25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* BANNER */
+.season-banner{background:linear-gradient(135deg,#1a0000 0%,#0e0e0e 100%);border:1px solid #2a0000;border-radius:10px;padding:18px 22px;margin-bottom:18px;display:flex;align-items:center;gap:14px;position:relative;overflow:hidden}
+.season-banner.mgp{background:linear-gradient(135deg,#1a0800 0%,#0e0e0e 100%);border-color:#2a1000}
+.season-banner-accent{width:4px;height:46px;border-radius:2px;flex-shrink:0}
+.f1-accent-bar{background:var(--f1red)}.mgp-accent-bar{background:var(--mgporange)}
+.season-banner h2{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:var(--white);letter-spacing:2px;text-transform:uppercase}
+.season-banner p{font-size:11px;color:var(--gray);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+
+/* BUTTONS */
+.btn{padding:8px 14px;border:none;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px}
+.btn-red{background:var(--f1red);color:white}.btn-red:hover{background:var(--f1red2)}
+.btn-orange{background:var(--mgporange);color:white}.btn-orange:hover{background:#e55a00}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--gray2)}.btn-outline:hover{color:var(--white);border-color:#555}
+.btn-sm{padding:5px 10px;font-size:10px}
+.btn-danger{background:#7f1d1d;color:#fca5a5}.btn-danger:hover{background:#991b1b}
+.btn-success{background:#14532d;color:#86efac}
+
+/* TABLE */
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.flex-between{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.section-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:var(--white);letter-spacing:1.5px;text-transform:uppercase}
+
+/* DRIVER ROW */
+.driver-row{display:grid;grid-template-columns:36px 3px 1fr auto auto;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);transition:background 0.15s;cursor:pointer}
+.driver-row:hover{background:rgba(255,255,255,0.03)}
+.driver-row:last-child{border-bottom:none}
+.pos-num{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--gray);text-align:center}
+.pos-1{color:var(--gold)}.pos-2{color:var(--silver2)}.pos-3{color:var(--bronze)}
+.driver-bar{height:36px;border-radius:2px;width:3px}
+.driver-name{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:var(--white);text-transform:uppercase;letter-spacing:0.5px}
+.driver-team{font-size:10px;color:var(--gray)}
+.driver-pts{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--white);text-align:right}
+.pts-label{font-size:9px;color:var(--gray);text-align:right}
+.edit-btn{background:none;border:1px solid var(--border);border-radius:4px;color:var(--gray2);font-size:10px;padding:3px 7px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.edit-btn:hover{border-color:#555;color:var(--white)}
+
+/* TEAM ROW */
+.team-row{display:grid;grid-template-columns:36px 10px 1fr auto;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);transition:background 0.15s}
+.team-row:hover{background:rgba(255,255,255,0.03)}
+.team-row:last-child{border-bottom:none}
+.team-dot{width:10px;height:10px;border-radius:50%}
+.team-name{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;color:var(--white);letter-spacing:0.5px}
+.team-drivers-sub{font-size:10px;color:var(--gray);margin-top:1px}
+
+/* RACE ROW */
+.race-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);transition:background 0.15s}
+.race-row:hover{background:rgba(255,255,255,0.03)}
+.race-row:last-child{border-bottom:none}
+.race-round{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:var(--gray);width:28px;text-align:center;flex-shrink:0}
+.race-flag{font-size:18px;flex-shrink:0}
+.race-info{flex:1;min-width:0}
+.race-name{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--white);letter-spacing:0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.race-date{font-size:10px;color:var(--gray)}
+.race-status{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;flex-shrink:0}
+.status-done{background:rgba(34,197,94,0.12);color:#22c55e}
+.status-next{background:rgba(225,6,0,0.12);color:var(--f1red)}
+.status-upcoming{background:rgba(255,255,255,0.06);color:var(--gray)}
+.race-actions{display:flex;gap:4px;flex-shrink:0}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:500;padding:14px}
+.modal-overlay.open{display:flex}
+.modal{background:#191919;border:1px solid var(--border2);border-radius:12px;padding:22px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;animation:fadeIn 0.25s ease}
+.modal h3{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--white);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;background:#111;border:1px solid var(--border2);border-radius:7px;padding:9px 12px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color 0.2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--f1red)}
+.field select option{background:#111}
+.field textarea{resize:vertical;min-height:70px}
+
+/* DRIVER PROFILE */
+.dp-header{display:flex;gap:14px;align-items:center;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.dp-bar{width:4px;height:56px;border-radius:2px;flex-shrink:0}
+.dp-name{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:var(--white);letter-spacing:1px;text-transform:uppercase}
+.dp-team{font-size:12px;color:var(--gray);margin-top:2px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.stat-box{background:#111;border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.stat-box label{display:block;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray);margin-bottom:5px}
+.stat-box input{background:none;border:none;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;color:var(--white);width:100%;outline:none}
+.stat-box input.gold{color:var(--gold)}
+.stat-box input.purple{color:#a855f7}
+.stat-box input.blue{color:#60a5fa}
+.stat-box input.green{color:#4ade80}
+
+/* NOTIFY */
+.notif{position:fixed;bottom:18px;right:18px;background:#191919;border:1px solid var(--border2);border-radius:8px;padding:12px 16px;font-size:12px;color:var(--white);z-index:999;transform:translateY(60px);opacity:0;transition:all 0.3s}
+.notif.show{transform:translateY(0);opacity:1}
+.notif.success{border-left:3px solid #22c55e}
+.notif.error{border-left:3px solid var(--f1red)}
+
+.empty{text-align:center;padding:36px;color:var(--gray);font-size:13px}
+.grid-row{display:grid;grid-template-columns:28px 1fr 60px 60px;gap:8px;align-items:center;margin-bottom:8px}
+.grid-row select,.grid-row input{background:#111;border:1px solid var(--border2);border-radius:6px;padding:6px 8px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:11px;outline:none;width:100%}
+</style>
+</head>
+<body>
+
+<div id="sport-selector">
+  <div class="sport-header">
+    <h1>Racing Tracker</h1>
+    <p>2026 Season</p>
+  </div>
+  <div class="sport-options">
+    <div class="sport-option" onclick="enterSport('f1')">
+      <div class="sport-option-accent f1-accent"></div>
+      <div class="sport-option-name">F1</div>
+      <div class="sport-option-sub">Formula 1</div>
+    </div>
+    <div class="sport-option" onclick="enterSport('mgp')">
+      <div class="sport-option-accent mgp-accent"></div>
+      <div class="sport-option-name">MotoGP</div>
+      <div class="sport-option-sub">Motociclismo</div>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <nav class="topnav">
+    <div class="topnav-logo" id="topnav-logo" onclick="goHome()">F1</div>
+    <div class="topnav-tabs" id="topnav-tabs"></div>
+    <button class="topnav-switch" onclick="goHome()">⇄ Trocar</button>
+  </nav>
+  <div class="main" id="main-content"></div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-pts"><div class="modal" id="modal-pts-inner"></div></div>
+<div class="modal-overlay" id="modal-driver"><div class="modal" id="modal-driver-inner"></div></div>
+<div class="modal-overlay" id="modal-add-driver"><div class="modal" id="modal-add-driver-inner"></div></div>
+<div class="modal-overlay" id="modal-gp"><div class="modal" id="modal-gp-inner"></div></div>
+<div class="modal-overlay" id="modal-race-result"><div class="modal" id="modal-race-result-inner"></div></div>
+<div class="notif" id="notif"></div>
+
+<script>
+// ===== STORAGE =====
+const KEY='racing_v5';
+function getData(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
+function saveData(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+
+// ===== TEAM COLORS =====
+const F1C={'Mercedes':'#00d2be','Ferrari':'#e8002d','McLaren':'#ff8000','Red Bull Racing':'#3671c6','Racing Bulls':'#6692ff','Alpine':'#ff87bc','Haas F1 Team':'#b6babd','Aston Martin':'#358c75','Williams':'#64c4ff','Cadillac':'#c0c0c0','Audi':'#bb0000'};
+const MGPC={'Ducati Lenovo Team':'#cc0000','Gresini Racing MotoGP':'#cc2200','Prima Pramac Yamaha':'#0057a8','Monster Energy Yamaha MotoGP':'#0057a8','Red Bull KTM Factory Racing':'#ff6600','Red Bull KTM Tech3':'#e55a00','Aprilia Racing':'#009ee0','Trackhouse MotoGP Team':'#009ee0','Honda HRC Castrol':'#e40612','LCR Honda':'#cc0000','Pertamina Enduro VR46 Racing Team':'#ffd700'};
+function tc(team,sport){return (sport==='f1'?F1C:MGPC)[team]||'#666'}
+
+function initData(){
+  let d=getData();
+  if(!d){
+    d={
+      f1:{season:2026,drivers:[
+        {id:'ant',name:'K. Antonelli',full:'Kimi Antonelli',team:'Mercedes',nat:'🇮🇹',num:'12',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:18,teams_history:'Mercedes',notes:''},
+        {id:'rus',name:'G. Russell',full:'George Russell',team:'Mercedes',nat:'🇬🇧',num:'63',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:27,teams_history:'Williams, Mercedes',notes:''},
+        {id:'lec',name:'C. Leclerc',full:'Charles Leclerc',team:'Ferrari',nat:'🇲🇨',num:'16',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:28,teams_history:'Sauber, Ferrari',notes:''},
+        {id:'ham',name:'L. Hamilton',full:'Lewis Hamilton',team:'Ferrari',nat:'🇬🇧',num:'44',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:7,gps:0,laps_led:0,age:41,teams_history:'McLaren, Mercedes, Ferrari',notes:'7x Campeão Mundial'},
+        {id:'nor',name:'L. Norris',full:'Lando Norris',team:'McLaren',nat:'🇬🇧',num:'4',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:25,teams_history:'McLaren',notes:''},
+        {id:'pia',name:'O. Piastri',full:'Oscar Piastri',team:'McLaren',nat:'🇦🇺',num:'81',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:24,teams_history:'McLaren',notes:''},
+        {id:'ver',name:'M. Verstappen',full:'Max Verstappen',team:'Red Bull Racing',nat:'🇳🇱',num:'1',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:4,gps:0,laps_led:0,age:28,teams_history:'Toro Rosso, Red Bull Racing',notes:'4x Campeão Mundial'},
+        {id:'had',name:'I. Hadjar',full:'Isack Hadjar',team:'Red Bull Racing',nat:'🇫🇷',num:'6',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:20,teams_history:'Red Bull Racing',notes:'Rookie 2025'},
+        {id:'law',name:'L. Lawson',full:'Liam Lawson',team:'Racing Bulls',nat:'🇳🇿',num:'30',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:22,teams_history:'Racing Bulls',notes:''},
+        {id:'lin',name:'A. Lindblad',full:'Arvid Lindblad',team:'Racing Bulls',nat:'🇬🇧',num:'5',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:18,teams_history:'Racing Bulls',notes:'Rookie'},
+        {id:'gas',name:'P. Gasly',full:'Pierre Gasly',team:'Alpine',nat:'🇫🇷',num:'10',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:28,teams_history:'Toro Rosso, Red Bull, AlphaTauri, Alpine',notes:''},
+        {id:'doc',name:'J. Doohan',full:'Jack Doohan',team:'Alpine',nat:'🇦🇺',num:'7',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:22,teams_history:'Alpine',notes:''},
+        {id:'bea',name:'O. Bearman',full:'Oliver Bearman',team:'Haas F1 Team',nat:'🇬🇧',num:'87',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:20,teams_history:'Haas',notes:''},
+        {id:'ocon',name:'E. Ocon',full:'Esteban Ocon',team:'Haas F1 Team',nat:'🇫🇷',num:'31',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:28,teams_history:'Force India, Racing Point, Alpine, Haas',notes:''},
+        {id:'str',name:'L. Stroll',full:'Lance Stroll',team:'Aston Martin',nat:'🇨🇦',num:'18',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:26,teams_history:'Williams, Aston Martin',notes:''},
+        {id:'alo',name:'F. Alonso',full:'Fernando Alonso',team:'Aston Martin',nat:'🇪🇸',num:'14',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:2,gps:0,laps_led:0,age:44,teams_history:'Minardi, Renault, McLaren, Ferrari, Alpine, Aston Martin',notes:'2x Campeão Mundial'},
+        {id:'sai',name:'C. Sainz',full:'Carlos Sainz',team:'Williams',nat:'🇪🇸',num:'55',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:30,teams_history:'Toro Rosso, Renault, McLaren, Ferrari, Williams',notes:''},
+        {id:'col',name:'F. Colapinto',full:'Franco Colapinto',team:'Williams',nat:'🇦🇷',num:'43',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:21,teams_history:'Williams',notes:''},
+        {id:'bor',name:'G. Bortoleto',full:'Gabriel Bortoleto',team:'Audi',nat:'🇧🇷',num:'5',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:20,teams_history:'Audi',notes:'Campeão F2 2024'},
+        {id:'hul',name:'N. Hulkenberg',full:'Nico Hulkenberg',team:'Audi',nat:'🇩🇪',num:'27',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:38,teams_history:'Williams, Force India, Sauber, Renault, Aston Martin, Audi',notes:''},
+        {id:'cra',name:'J. Crawford',full:'Jak Crawford',team:'Cadillac',nat:'🇺🇸',num:'37',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:20,teams_history:'Cadillac',notes:'Rookie'},
+        {id:'arm',name:'M. Armstrong',full:'Marcus Armstrong',team:'Cadillac',nat:'🇳🇿',num:'45',pts:0,wins:0,poles:0,podiums:0,fl:0,titles:0,gps:0,laps_led:0,age:23,teams_history:'Cadillac',notes:''},
+      ],
+      races:[
+        {id:'aus26',round:1,name:'Australian Grand Prix',circuit:'Albert Park',flag:'🇦🇺',date:'16 Mar',status:'done',qual:[],results:[]},
+        {id:'chn26',round:2,name:'Chinese Grand Prix',circuit:'Shanghai',flag:'🇨🇳',date:'23 Mar',status:'done',qual:[],results:[]},
+        {id:'jpn26',round:3,name:'Japanese Grand Prix',circuit:'Suzuka',flag:'🇯🇵',date:'6 Abr',status:'done',qual:[],results:[]},
+        {id:'bhr26',round:4,name:'Bahrain Grand Prix',circuit:'Sakhir',flag:'🇧🇭',date:'13 Abr',status:'upcoming',qual:[],results:[]},
+        {id:'sau26',round:5,name:'Saudi Arabian Grand Prix',circuit:'Jeddah',flag:'🇸🇦',date:'20 Abr',status:'upcoming',qual:[],results:[]},
+        
